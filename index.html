@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>60-Day Learning Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #F7F5F0;
+    --surface:   #FFFFFF;
+    --border:    #E8E4DC;
+    --text:      #1A1714;
+    --muted:     #8A8480;
+    --accent:    #C8531A;
+    --accent2:   #2D5A8E;
+    --tag-bg:    #F0EDE6;
+
+    /* Phase colors */
+    --excel:     #1D6B3C;
+    --sql:       #5B2D8E;
+    --python:    #1A5C7A;
+    --eda:       #8E4A1A;
+    --powerbi:   #8E1A2D;
+    --tableau:   #1A5C5C;
+    --stats:     #5C2D8E;
+    --dataeng:   #1A4A2D;
+    --capstone:  #6B3A1A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Layout ─────────────────────────────── */
+  .shell {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-rows: 56px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ── Top bar ─────────────────────────────── */
+  .topbar {
+    grid-column: 1 / -1;
+    background: var(--text);
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+    letter-spacing: 0.04em;
+  }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-sep { flex: 1; }
+  .topbar-xp {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #aaa;
+    background: rgba(255,255,255,0.07);
+    padding: 6px 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .topbar-xp strong { color: #F5C842; }
+
+  /* ── Sidebar ─────────────────────────────── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 0;
+  }
+  .sidebar-section {
+    padding: 6px 16px 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 12px;
+  }
+  .phase-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 16px 9px 20px;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .phase-btn:hover { background: var(--tag-bg); color: var(--text); }
+  .phase-btn.active {
+    background: var(--tag-bg);
+    color: var(--text);
+  }
+  .phase-btn.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--phase-color, var(--accent));
+  }
+  .phase-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--phase-color, #ccc);
+    flex-shrink: 0;
+  }
+  .phase-count {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 1px 7px;
+    color: var(--muted);
+  }
+  .phase-btn.active .phase-count {
+    background: var(--phase-color, var(--accent));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  /* ── Main area ─────────────────────────────── */
+  .main {
+    overflow-y: auto;
+    padding: 36px 40px;
+    max-width: 860px;
+  }
+
+  /* ── Phase header ─────────────────────────── */
+  .phase-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .phase-badge {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    background: var(--phase-color, var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .phase-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-style: italic;
+  }
+  .phase-progress-bar {
+    margin-left: auto;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .progress-track {
+    width: 120px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--phase-color, var(--accent));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── Day cards ─────────────────────────────── */
+  .day-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .day-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+  .day-card.completed { border-color: var(--phase-color, var(--accent)); }
+
+  .day-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #fff;
+    background: var(--phase-color, var(--accent));
+    padding: 3px 9px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .day-topic {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    flex: 1;
+  }
+  .day-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .day-status-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .pill-empty    { background: var(--tag-bg); color: var(--muted); border: 1px solid var(--border); }
+  .pill-started  { background: #FEF3CD; color: #92601A; border: 1px solid #F5D98B; }
+  .pill-done     { background: #D4EDDA; color: #1A6B3C; border: 1px solid #A3D9B3; }
+  .pill-stuck    { background: #FFE5E5; color: #8E1A1A; border: 1px solid #F5A3A3; }
+
+  .day-chevron {
+    font-size: 11px;
+    color: var(--muted);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .day-card.open .day-chevron { transform: rotate(180deg); }
+
+  /* ── Expanded content ─────────────────────── */
+  .day-body {
+    display: none;
+    padding: 0 18px 18px;
+    border-top: 1px solid var(--border);
+  }
+  .day-card.open .day-body { display: block; }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .input-group.full { grid-column: 1 / -1; }
+
+  label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  textarea, input[type="text"], select {
+    width: 100%;
+    font-family: 'Lora', serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 11px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    line-height: 1.6;
+  }
+  textarea:focus, input[type="text"]:focus, select:focus {
+    border-color: var(--phase-color, var(--accent));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--phase-color, var(--accent)) 15%, transparent);
+  }
+  textarea { min-height: 90px; }
+
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%238A8480' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .checklist-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .check-item input { display: none; }
+  .check-item.checked {
+    border-color: var(--phase-color, var(--accent));
+    background: color-mix(in srgb, var(--phase-color, var(--accent)) 8%, white);
+    color: var(--text);
+  }
+  .check-item .tick { font-size: 14px; }
+
+  .save-btn {
+    margin-top: 16px;
+    padding: 9px 22px;
+    background: var(--phase-color, var(--accent));
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .save-btn:hover { opacity: 0.87; transform: translateY(-1px); }
+  .save-btn:active { transform: translateY(0); }
+
+  .saved-toast {
+    display: inline-block;
+    margin-left: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #1A6B3C;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .saved-toast.show { opacity: 1; }
+
+  /* ── Rating stars ─────────────────────────── */
+  .star-row { display: flex; gap: 4px; margin-top: 4px; }
+  .star {
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--border);
+    transition: color 0.1s, transform 0.1s;
+    line-height: 1;
+  }
+  .star:hover, .star.lit { color: #F5C842; }
+  .star:hover { transform: scale(1.15); }
+
+  /* ── Empty state ──────────────────────────── */
+  .empty-phase {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+  .empty-phase .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-phase p { font-style: italic; font-size: 14px; }
+
+  /* ── Scrollbar ────────────────────────────── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* ── Animations ────────────────────────────── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .day-card { animation: fadeIn 0.25s ease both; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-logo">CODE<span>BASICS</span> · 60-Day Journal</div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-xp" id="xp-display">XP: <strong>0</strong> · 🌱 Data Novice</div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar"></nav>
+
+  <!-- MAIN -->
+  <main class="main" id="main"></main>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────
+const PHASES = [
+  { id:"excel",    label:"Excel",          emoji:"📊", color:"#1D6B3C", days:[1,2,3,4,5,6] },
+  { id:"sql",      label:"SQL",            emoji:"🗃️", color:"#5B2D8E", days:[7,8,9,10,11,12,13] },
+  { id:"python",   label:"Python / Pandas",emoji:"🐍", color:"#1A5C7A", days:[14,15,16,17,18] },
+  { id:"eda",      label:"EDA",            emoji:"🔬", color:"#8E4A1A", days:[19,20,21,22] },
+  { id:"powerbi",  label:"Power BI",       emoji:"⚡", color:"#8E1A2D", days:[23,24,25,26,27,28,29] },
+  { id:"tableau",  label:"Tableau",        emoji:"🎨", color:"#1A5C5C", days:[30,31,32,33,34] },
+  { id:"stats",    label:"Statistics",     emoji:"📐", color:"#5C2D8E", days:[35,36,37,38] },
+  { id:"dataeng",  label:"Data Eng / AI",  emoji:"🤖", color:"#1A4A2D", days:[39,40,41,42,43,44,45,46,47,48,49,50,51] },
+  { id:"capstone", label:"Capstone & Jobs",emoji:"🏆", color:"#6B3A1A", days:[52,53,54,55,56,57,58,59,60] },
+];
+
+const SCHEDULE = {
+  1:"Excel Basics",2:"Excel Formulas",3:"Pivot Tables",4:"Excel Dashboard",
+  5:"Excel Project",6:"Excel Revision",7:"SQL Basics",8:"SQL Clauses",
+  9:"SQL Joins",10:"SQL Subqueries",11:"SQL Practice",12:"SQL Case Study",
+  13:"SQL Mini Project",14:"Python Basics",15:"Python Data Types",
+  16:"Pandas Basics",17:"Pandas Advanced",18:"Data Cleaning",
+  19:"EDA Concepts",20:"EDA Visualization",21:"EDA Mini Project",22:"EDA Revision",
+  23:"Power BI Basics",24:"Data Modeling",25:"DAX Basics",26:"Advanced DAX",
+  27:"Power BI Dashboard",28:"Power BI Project",29:"Power BI Revision",
+  30:"Tableau Basics",31:"Tableau Charts",32:"Calculated Fields",
+  33:"Tableau Mini Project",34:"Tableau Revision",35:"Statistics Basics",
+  36:"Probability",37:"Business Metrics",38:"Stats Revision",
+  39:"Fabric Overview",40:"Fabric Ingestion",41:"Fabric Modeling",
+  42:"Fabric Mini Project",43:"Fabric Revision",44:"DA 2.0 Concepts",
+  45:"Modern Analytics Stack",46:"Data Engineering Basics",47:"Pipelines Overview",
+  48:"AI for Analysts",49:"Prompting",50:"Automation",51:"AI Practice",
+  52:"Capstone Project",53:"Capstone Project",54:"Capstone Project",
+  55:"Resume & Portfolio",56:"Mock Interviews",57:"Final Review",
+  58:"Revision / Practice",59:"Revision / Practice",60:"Revision / Practice"
+};
+
+const DATES = {
+  1:"07 Mar",2:"08 Mar",3:"09 Mar",4:"10 Mar",5:"11 Mar",6:"12 Mar",
+  7:"13 Mar",8:"14 Mar",9:"15 Mar",10:"16 Mar",11:"17 Mar",12:"18 Mar",13:"19 Mar",
+  14:"20 Mar",15:"21 Mar",16:"22 Mar",17:"23 Mar",18:"24 Mar",
+  19:"25 Mar",20:"26 Mar",21:"27 Mar",22:"28 Mar",
+  23:"29 Mar",24:"30 Mar",25:"31 Mar",26:"01 Apr",27:"02 Apr",28:"03 Apr",29:"04 Apr",
+  30:"05 Apr",31:"06 Apr",32:"07 Apr",33:"08 Apr",34:"09 Apr",
+  35:"10 Apr",36:"11 Apr",37:"12 Apr",38:"13 Apr",
+  39:"14 Apr",40:"15 Apr",41:"16 Apr",42:"17 Apr",43:"18 Apr",44:"19 Apr",
+  45:"20 Apr",46:"21 Apr",47:"22 Apr",48:"23 Apr",49:"24 Apr",50:"25 Apr",51:"26 Apr",
+  52:"27 Apr",53:"28 Apr",54:"29 Apr",55:"30 Apr",56:"01 May",57:"02 May",
+  58:"03 May",59:"04 May",60:"05 May"
+};
+
+// ── Storage helpers ───────────────────────────────────────────────
+function load(day) {
+  try { return JSON.parse(localStorage.getItem(`day_${day}`) || 'null'); } catch { return null; }
+}
+function save(day, data) {
+  localStorage.setItem(`day_${day}`, JSON.stringify(data));
+}
+function getPhaseForDay(dayNum) {
+  return PHASES.find(p => p.days.includes(dayNum));
+}
+
+// ── XP calc ────────────────────────────────────────────────────────
+function calcXP() {
+  let xp = 0, done = 0;
+  for(let d=1;d<=60;d++){
+    const e = load(d);
+    if(e && e.status === 'done') { xp += 100; done++; }
+  }
+  return { xp, done };
+}
+function getLevel(done) {
+  if(done >= 50) return "⚡ Data Jedi";
+  if(done >= 40) return "🔥 Analytics Wizard";
+  if(done >= 30) return "💡 BI Specialist";
+  if(done >= 20) return "🧪 Data Engineer";
+  if(done >= 10) return "📊 Query Apprentice";
+  return "🌱 Data Novice";
+}
+function updateXPBar() {
+  const {xp, done} = calcXP();
+  document.getElementById('xp-display').innerHTML =
+    `XP: <strong>${xp}</strong> · ${getLevel(done)}`;
+}
+
+// ── State ──────────────────────────────────────────────────────────
+let currentPhase = PHASES[0].id;
+
+function phaseCompletedCount(phase) {
+  return phase.days.filter(d => { const e=load(d); return e && e.status==='done'; }).length;
+}
+
+// ── Sidebar ────────────────────────────────────────────────────────
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = `<div class="sidebar-section">Phases</div>`;
+  PHASES.forEach(ph => {
+    const done = phaseCompletedCount(ph);
+    const total = ph.days.length;
+    const btn = document.createElement('button');
+    btn.className = 'phase-btn' + (ph.id === currentPhase ? ' active' : '');
+    btn.style.setProperty('--phase-color', ph.color);
+    btn.innerHTML = `
+      <span class="phase-dot" style="background:${ph.color}"></span>
+      ${ph.emoji} ${ph.label}
+      <span class="phase-count">${done}/${total}</span>
+    `;
+    btn.onclick = () => { currentPhase = ph.id; renderSidebar(); renderMain(); };
+    sb.appendChild(btn);
+  });
+}
+
+// ── Main ──────────────────────────────────────────────────────────
+function renderMain() {
+  const main = document.getElementById('main');
+  const phase = PHASES.find(p => p.id === currentPhase);
+  const done = phaseCompletedCount(phase);
+  const total = phase.days.length;
+  const pct = Math.round(done/total*100);
+
+  main.innerHTML = `
+    <div class="phase-header">
+      <div class="phase-badge" style="background:${phase.color}">${phase.emoji}</div>
+      <div>
+        <div class="phase-title">${phase.label}</div>
+        <div class="phase-subtitle">Days ${phase.days[0]}–${phase.days[phase.days.length-1]} · ${total} lessons</div>
+      </div>
+      <div class="phase-progress-bar">
+        <div class="progress-label">${done}/${total} done</div>
+        <div class="progress-track">
+          <div class="progress-fill" style="background:${phase.color};width:${pct}%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="day-grid" id="day-grid"></div>
+  `;
+
+  const grid = document.getElementById('day-grid');
+  phase.days.forEach((dayNum, i) => {
+    const card = buildDayCard(dayNum, phase, i);
+    grid.appendChild(card);
+  });
+}
+
+function statusPill(status) {
+  if(!status || status==='empty') return `<span class="day-status-pill pill-empty">Not started</span>`;
+  if(status==='started')          return `<span class="day-status-pill pill-started">In Progress</span>`;
+  if(status==='done')             return `<span class="day-status-pill pill-done">✓ Mastered</span>`;
+  if(status==='stuck')            return `<span class="day-status-pill pill-stuck">Stuck</span>`;
+}
+
+function buildDayCard(dayNum, phase, animIdx) {
+  const entry = load(dayNum) || {};
+  const isDone = entry.status === 'done';
+
+  const card = document.createElement('div');
+  card.className = 'day-card' + (isDone ? ' completed' : '');
+  card.style.setProperty('--phase-color', phase.color);
+  card.style.animationDelay = `${animIdx * 0.04}s`;
+  card.dataset.day = dayNum;
+
+  card.innerHTML = `
+    <div class="day-card-header">
+      <span class="day-number">Day ${dayNum}</span>
+      <span class="day-topic">${SCHEDULE[dayNum]}</span>
+      <span class="day-date">${DATES[dayNum]}</span>
+      ${statusPill(entry.status || 'empty')}
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="input-grid">
+
+        <div class="input-group full">
+          <label>📝 What I Learned Today</label>
+          <textarea id="d${dayNum}-learned" placeholder="Summarise the key concepts you understood today...">${entry.learned || ''}</textarea>
+        </div>
+
+        <div class="input-group">
+          <label>💡 Key Takeaways / Insights</label>
+          <textarea id="d${dayNum}-takeaway" placeholder="What clicked? Any 'aha' moments?">${entry.takeaway || ''}</textarea>
+        </div>
+
+        <div class="input-group">
+          <label>🔧 Practice / Projects Done</label>
+          <textarea id="d${dayNum}-practice" placeholder="What did you build or practise?">${entry.practice || ''}</textarea>
+        </div>
+
+        <div class="input-group">
+          <label>❓ Doubts / Things to Revisit</label>
+          <textarea id="d${dayNum}-doubts" placeholder="Any confusing parts to review later?">${entry.doubts || ''}</textarea>
+        </div>
+
+        <div class="input-group">
+          <label>🚀 Job Prep Done</label>
+          <input type="text" id="d${dayNum}-jobprep" placeholder="Applied? Practised interview Q? LinkedIn post?" value="${entry.jobprep || ''}">
+        </div>
+
+        <div class="input-group">
+          <label>📅 Status</label>
+          <select id="d${dayNum}-status">
+            <option value="empty"   ${(!entry.status||entry.status==='empty')  ?'selected':''}>Not Started</option>
+            <option value="started" ${entry.status==='started'?'selected':''}>In Progress</option>
+            <option value="done"    ${entry.status==='done'   ?'selected':''}>✓ Mastered</option>
+            <option value="stuck"   ${entry.status==='stuck'  ?'selected':''}>Stuck — Needs Help</option>
+          </select>
+        </div>
+
+        <div class="input-group full">
+          <label>⏱️ Time Blocks Completed</label>
+          <div class="checklist-row">
+            ${buildCheck(dayNum,'block1','9–1 Learning',   entry)}
+            ${buildCheck(dayNum,'block2','2–4 Practice',  entry)}
+            ${buildCheck(dayNum,'block3','5–8 Project',   entry)}
+            ${buildCheck(dayNum,'block4','9–10:30 Job',   entry)}
+          </div>
+        </div>
+
+        <div class="input-group full">
+          <label>⭐ Confidence Rating</label>
+          <div class="star-row" id="d${dayNum}-stars">
+            ${[1,2,3,4,5].map(n=>`<span class="star ${(entry.stars||0)>=n?'lit':''}" data-v="${n}">★</span>`).join('')}
+          </div>
+        </div>
+
+      </div>
+      <button class="save-btn" onclick="saveDay(${dayNum})">Save Entry</button>
+      <span class="saved-toast" id="d${dayNum}-toast">✓ Saved!</span>
+    </div>
+  `;
+
+  // Toggle open/close
+  card.querySelector('.day-card-header').addEventListener('click', () => {
+    card.classList.toggle('open');
+  });
+
+  // Stars
+  card.querySelectorAll('.star').forEach(star => {
+    star.addEventListener('click', () => {
+      const val = parseInt(star.dataset.v);
+      card.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('lit', i<val));
+      card.dataset.stars = val;
+    });
+  });
+
+  // Checklist toggles
+  card.querySelectorAll('.check-item').forEach(item => {
+    item.addEventListener('click', () => item.classList.toggle('checked'));
+  });
+
+  return card;
+}
+
+function buildCheck(dayNum, id, label, entry) {
+  const checked = entry[id] ? 'checked' : '';
+  return `
+    <label class="check-item ${checked}" id="d${dayNum}-${id}-label">
+      <input type="checkbox" ${checked}>
+      <span class="tick">${checked ? '✅' : '☐'}</span>
+      ${label}
+    </label>
+  `;
+}
+
+function saveDay(dayNum) {
+  const card = document.querySelector(`.day-card[data-day="${dayNum}"]`);
+  const stars = parseInt(card.dataset.stars) ||
+    card.querySelectorAll('.star.lit').length;
+
+  const checks = {};
+  ['block1','block2','block3','block4'].forEach(b => {
+    checks[b] = !!document.getElementById(`d${dayNum}-${b}-label`)?.classList.contains('checked');
+  });
+
+  // Update tick icons
+  card.querySelectorAll('.check-item').forEach(item => {
+    item.querySelector('.tick').textContent = item.classList.contains('checked') ? '✅' : '☐';
+  });
+
+  const data = {
+    learned:  document.getElementById(`d${dayNum}-learned`)?.value || '',
+    takeaway: document.getElementById(`d${dayNum}-takeaway`)?.value || '',
+    practice: document.getElementById(`d${dayNum}-practice`)?.value || '',
+    doubts:   document.getElementById(`d${dayNum}-doubts`)?.value || '',
+    jobprep:  document.getElementById(`d${dayNum}-jobprep`)?.value || '',
+    status:   document.getElementById(`d${dayNum}-status`)?.value || 'empty',
+    stars:    stars,
+    ...checks
+  };
+  save(dayNum, data);
+
+  // Update card UI
+  const isDone = data.status === 'done';
+  card.classList.toggle('completed', isDone);
+  card.querySelector('.day-status-pill').outerHTML; // replaced below
+  const pillEl = card.querySelector('.day-status-pill');
+  pillEl.className = 'day-status-pill ' + {
+    empty:'pill-empty', started:'pill-started', done:'pill-done', stuck:'pill-stuck'
+  }[data.status];
+  pillEl.textContent = {
+    empty:'Not started', started:'In Progress', done:'✓ Mastered', stuck:'Stuck'
+  }[data.status];
+
+  // Toast
+  const toast = document.getElementById(`d${dayNum}-toast`);
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+
+  updateXPBar();
+  renderSidebar();
+  // Refresh progress bar
+  const phase = getPhaseForDay(dayNum);
+  const done = phaseCompletedCount(phase);
+  const pct = Math.round(done/phase.days.length*100);
+  const fill = document.querySelector('.progress-fill');
+  if(fill) { fill.style.width = pct + '%'; }
+  document.querySelector('.progress-label').textContent = `${done}/${phase.days.length} done`;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+renderSidebar();
+renderMain();
+updateXPBar();
+</script>
+</body>
+</html>
